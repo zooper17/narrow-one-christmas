@@ -17,7 +17,7 @@ It only changes how the game looks and sounds on your own screen. It gives no ad
 ## Install
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/).
-2. Open [the install link](https://raw.githubusercontent.com/danielpurund-max/narrow-one-christmas/main/narrow-one-christmas.user.js).
+2. Open [the install link](https://raw.githubusercontent.com/zooper17/narrow-one-christmas/main/narrow-one-christmas.user.js).
 3. Click **Install**, then reload the game.
 
 If Tampermonkey doesn't open by itself, download the file and use Dashboard → Utilities → Import from file.
@@ -38,7 +38,6 @@ Is the game slow? Press **Fast mode** in the settings window.
 ## Credits
 
 - Santa's voice: "Ho Ho Ho Merry Christmas! - Santa Claus" by VoiceBosch, from [Pixabay](https://pixabay.com/sound-effects/people-ho-ho-ho-merry-christmas-santa-claus-181123/), under the Pixabay Content License.
-- Original 3D sled asset by **Ansy**. The file here uses a remade sled, not Ansy's original model.
-- The 3D models in this file were made for this mod.
+- 3D sled asset by **Ansy**.
 
 This is a fan-made mod. It is not made or approved by the makers of Narrow One.
