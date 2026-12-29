@@ -8,9 +8,6 @@
 // @match        https://*.narrow.one/*
 // @run-at       document-start
 // @grant        none
-// @homepageURL  https://github.com/zooper17/narrow-one-christmas
-// @updateURL    https://raw.githubusercontent.com/zooper17/narrow-one-christmas/main/narrow-one-shader-pack.user.js
-// @downloadURL  https://raw.githubusercontent.com/zooper17/narrow-one-christmas/main/narrow-one-shader-pack.user.js
 // ==/UserScript==
 
 (() => {
@@ -820,4 +817,20 @@
     apply();
     say(e.code === TOGGLE_KEY ? 'Sky: ' + (saved.on ? saved.sky : 'off') : e.code === COLOR_KEY ? 'Northern lights: ' + saved.color : 'Screen shader: ' + saved.screen);
   }, true);
+ const weatherOverrides = {
+        'fogAmount': 0.0,
+        'fogHeightAmount': 0.0,
+        'fogHeightAmountMin': 0.0,
+        'fogHeightAmountMax': 0.0,
+        'fogHeightDistFalloff': 0.0,
+        'lightning': 0.0,
+        'cloudsHeight': -50.0,
+        'skyHighCol': [1.0, 1.0, 1.0],
+        'skyMidCol': [1.0, 1.0, 1.0],
+        'skyLowCol': [1.0, 1.0, 1.0],
+        'colorMultiplier': [1.0, 1.0, 1.0],
+        'colorAdder': [0.0, 0.0, 0.0],
+        'saturation': 1.0,
+    };
+
 })();
