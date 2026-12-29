@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Narrow One Christmas
 // @namespace    narrow-one-christmas-lights
-// @version      5.3
+// @version      5.4
 // @author       zooper, ocean man
 // @description  Christmas lights, a big tree, snowmen, gingerbread and presents and snow on every map. Press F2 for the settings menu.
 // @match        https://narrow.one/*
@@ -14,6 +14,9 @@
 
 (() => {
   'use strict';
+  // Installed twice? Then only the first copy runs.
+  if (window.__christmasMod) return;
+  window.__christmasMod = true;
 
   // ---- Keys ---- (everything else is in the settings menu)
   const MENU_KEY = 'F2';
@@ -27,6 +30,9 @@
   const MIN_EDGE = 0.9;        // shortest wall edge that gets lights
   const TWINKLE_SPEED = 2.2;
   const MAX_FLAKES = 5000;
+  const LIGHT_VIEW = 34;       // detailed light strings are drawn up to this far away
+  const ITEM_VIEW = 28;        // from here on, snowmen and presents use a simpler model
+  const ITEM_CELL = 22;        // decorations are drawn in blocks of this size
   const LOG = (...a) => console.log('[Christmas]', ...a);
   let show = true;
   const CROSSHAIRS = ['snowflake', 'canes', 'normal'];
@@ -48,7 +54,7 @@
     if (!show) return false;
     if (name === 'christmas_snow') return saved.snow;
     if (name === 'christmas_stars' || name === 'christmas_clouds') return saved.night;
-    if (/santa|sparkles/.test(name)) return false;   // switched on during a flight
+    if (/santa/.test(name)) return false;   // switched on during a flight
     return true;
   };
   // Values that every shader of this mod shares, so they only need to be set once.
@@ -136,6 +142,32 @@
       index.push(id);
     }
     return (models[name] = { position, color, index });
+  }
+
+  // The same model with far fewer triangles, for far away: points close together become one point.
+  function getSimple(name) {
+    const key = name + '_simple';
+    if (models[key]) return models[key];
+    const m = getModel(name), STEP = 1 / 16, spots = new Map(), ids = new Map(), position = [], color = [], index = [];
+    const spotOf = (i) => {
+      const at = [0, 1, 2].map((k) => Math.round(m.position[i * 3 + k] / STEP)).join();
+      if (!spots.has(at)) spots.set(at, i);
+      return spots.get(at);
+    };
+    for (let i = 0; i < m.index.length; i += 3) {
+      const face = [m.index[i], m.index[i + 1], m.index[i + 2]], spot = face.map(spotOf);
+      if (spot[0] === spot[1] || spot[1] === spot[2] || spot[0] === spot[2]) continue;
+      face.forEach((v, n) => {
+        const c = m.color.slice(v * 3, v * 3 + 3), id = spot[n] + ':' + c;
+        if (!ids.has(id)) {
+          ids.set(id, ids.size);
+          position.push(...m.position.slice(spot[n] * 3, spot[n] * 3 + 3));
+          color.push(...c);
+        }
+        index.push(ids.get(id));
+      });
+    }
+    return (models[key] = { position, color, index });
   }
 
   // Collects the triangles of every mesh in the map into plain arrays.
@@ -608,31 +640,7 @@
     varying float vFade;
     void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, vFade); }`;
 
-  // Gold sparkles behind the sleigh.
-  const SPARKLE_VERTEX = `
-    attribute vec2 corner;
-    attribute vec3 seed;
-    uniform float time;
-    varying vec2 vCorner;
-    varying float vFade;
-    void main() {
-      float t = fract(seed.x + time * 0.16);
-      vec3 p = vec3(2.0 + t * 24.0, 1.2 + (seed.y - 0.5) * (1.0 + t * 4.0) - t * 2.0, (seed.z - 0.5) * (1.5 + t * 4.0));
-      vec4 view = modelViewMatrix * vec4(p, 1.0);
-      vCorner = corner;
-      vFade = (1.0 - t) * (0.55 + 0.45 * sin(time * 9.0 + seed.y * 40.0));
-      view.xy += corner * max(0.35, length(view.xyz) * 0.0035);
-      gl_Position = projectionMatrix * view;
-    }`;
-  const SPARKLE_FRAGMENT = `
-    precision highp float;
-    varying vec2 vCorner;
-    varying float vFade;
-    void main() {
-      float d = length(vCorner);
-      if (d > 1.0) discard;
-      gl_FragColor = vec4(1.0, 0.84, 0.4, pow(1.0 - d, 1.5) * vFade);
-    }`;
+
   // Flakes fall in a box that follows the camera. "column" is x, z and the height of the roof or floor below.
   const SNOW_VERTEX = `
     attribute vec2 corner;
@@ -855,11 +863,9 @@
     voice.start();
   }
 
-  // ---- Every frame: the clock and Santa's flight ----
-  // By day he flies over the map. At night he passes in front of the moon.
+  // ---- Every frame: the clock and Santa's flight past the moon, at night ----
   function startFlight(l, now) {
-    const a = Math.random() * 6.283, side = (Math.random() - 0.5) * 60;
-    l.flight = { start: now, dx: Math.cos(a), dz: Math.sin(a), side, moon: saved.night, way: Math.random() < 0.5 ? -1 : 1, words: 0.25 + Math.random() * 0.35, said: false };
+    l.flight = { start: now, way: Math.random() < 0.5 ? -1 : 1, words: 0.25 + Math.random() * 0.35, said: false };
   }
   function frame() {
     requestAnimationFrame(frame);
@@ -876,36 +882,24 @@
         l.flight = null;
         if (saved.night) l.next = Math.min(l.next, now + 8000 + Math.random() * 15000);
       }
-      if (!l.flight && saved.santa && show && now > l.next) startFlight(l, now);
+      if (!l.flight && saved.night && saved.santa && show && now > l.next) startFlight(l, now);
       if (saved.santa && show && saved.night && !l.flight && now > nextWords) sayHoHoHo(0.55);   // far away, out of sight
       let visible = false;
       if (l.flight) {
-        const f = l.flight, LENGTH = 420, t = (now - f.start) / (f.moon ? 13000 : 26000);
+        const f = l.flight, t = (now - f.start) / 13000;
         if (t >= 1) {
           l.flight = null;
-          l.next = now + saved.santaMinutes * 60000 * (f.moon ? 0.4 + Math.random() * 1.2 : 1);
+          l.next = now + saved.santaMinutes * 60000 * (0.4 + Math.random() * 1.2);
         } else {
           visible = show;
           if (!f.said && t > f.words && show) { f.said = true; sayHoHoHo(1); }
-          if (f.moon) {
-            // The reindeer look to -x, so the direction also decides which way they face.
-            l.pass.x = (t - 0.5) * 320 * f.way;
-            l.pass.y = 10 - 26 * (2 * t - 1) ** 2 + Math.sin(now / 600) * 1.5;
-            l.pass.z = -f.way;
-          } else {
-            const along = (t - 0.5) * LENGTH, bob = Math.sin(now / 700) * 1.2;
-            const y = l.middle.y + 52 + 22 * (1 - (2 * t - 1) ** 2) + bob;
-            for (const mesh of [l.santa, l.sparkles]) {
-              mesh.position.set(l.middle.x + f.dx * along - f.dz * f.side, y, l.middle.z + f.dz * along + f.dx * f.side);
-              mesh.rotation.set(0, Math.atan2(f.dz, -f.dx), Math.cos(now / 700) * 0.03);
-              mesh.scale.set(2.2, 2.2, 2.2);
-              mesh.updateMatrixWorld(true);   // the game does not do this for us
-            }
-          }
+          // The reindeer look to -x, so the direction also decides which way they face.
+          l.pass.x = (t - 0.5) * 320 * f.way;
+          l.pass.y = 10 - 26 * (2 * t - 1) ** 2 + Math.sin(now / 600) * 1.5;
+          l.pass.z = -f.way;
         }
       }
-      l.santa.visible = l.sparkles.visible = visible && !l.flight.moon;
-      l.shadow.visible = visible && l.flight.moon;
+      l.shadow.visible = visible;
     }
   }
   requestAnimationFrame(frame);
@@ -928,6 +922,7 @@
     const add = (geometry, material, name) => {
       const mesh = new Mesh(geometry, material);
       mesh.name = 'christmas_' + name;
+      mesh.userData.mine = true;
       mesh.frustumCulled = false;
       mesh.visible = isVisible(mesh.name);
       mesh.raycast = () => {};
@@ -1020,23 +1015,27 @@
     lamp.isInstancedBufferGeometry = true;
     lamp.instanceCount = Math.min(detail, strings.length);
     const lamps = add(lamp, new Material({ uniforms: { time: shared.time, mode: shared.mode }, vertexShader: WIRE_VERTEX, fragmentShader: WIRE_FRAGMENT, side: 2 }), 'lights');
-    if (strings.length > detail) {
-      // Only the nearest strings get the detailed model. Far ones are just glowing dots.
-      let next = 0;
-      const order = strings.map((s) => ({ s, d: 0 }));
-      lamps.onBeforeRender = (renderer, scene_, camera) => {
-        const now = performance.now();
-        if (now < next) return;
-        next = now + 500;
-        const m = camera.matrixWorld.elements;
-        for (const o of order) o.d = (o.s[9] - m[12]) ** 2 + (o.s[10] - m[13]) ** 2 + (o.s[11] - m[14]) ** 2;
-        order.sort((a, b) => a.d - b.d);
-        parts.forEach((part, p) => {
-          for (let i = 0; i < detail; i++) for (let k = 0; k < 3; k++) part.array[i * 3 + k] = order[i].s[p * 3 + k];
-          part.needsUpdate = true;
-        });
-      };
-    }
+    // Only strings that are close and in front of the camera get the detailed model. The others are just glowing dots.
+    let next = 0;
+    lamps.onBeforeRender = (renderer, scene_, camera) => {
+      const now = performance.now();
+      if (now < next) return;
+      next = now + 100;
+      const m = camera.matrixWorld.elements, near = [];
+      for (const s of strings) {
+        const x = s[9] - m[12], y = s[10] - m[13], z = s[11] - m[14], d = x * x + y * y + z * z;
+        if (d > LIGHT_VIEW * LIGHT_VIEW) continue;
+        // The camera looks along -z. Strings behind it and far to the side are skipped.
+        if (d > 36 && -(x * m[8] + y * m[9] + z * m[10]) < 0.25 * Math.sqrt(d)) continue;
+        near.push({ s, d });
+      }
+      if (near.length > detail) { near.sort((a, b) => a.d - b.d); near.length = detail; }
+      parts.forEach((part, p) => {
+        near.forEach(({ s }, i) => { for (let k = 0; k < 3; k++) part.array[i * 3 + k] = s[p * 3 + k]; });
+        part.needsUpdate = true;
+      });
+      lamp.instanceCount = near.length;
+    };
 
     const glowGeometry = new Geometry();
     glowGeometry.setAttribute('position', new Attribute(new Float32Array(position), 3));
@@ -1136,12 +1135,8 @@
     }), 'clouds').renderOrder = -0.4;
 
     // ---- Santa ----
-    const team = getModel('santa'), sleigh = new Geometry();
-    sleigh.setAttribute('position', new Attribute(new Float32Array(team.position), 3));
-    sleigh.setAttribute('color', new Attribute(new Float32Array(team.color.map(linear)), 3));
-    sleigh.setIndex(new Attribute(new Uint32Array(team.index), 1));
-    const santa = add(sleigh, gameMaterial, 'santa');
-    // The same model once more, moved to its own middle, for the flight past the moon.
+    // Moved to its own middle, for the flight past the moon.
+    const team = getModel('santa');
     let low = Infinity, high = -Infinity, floor = Infinity, roofTop = -Infinity;
     for (let i = 0; i < team.position.length; i += 3) {
       low = Math.min(low, team.position[i]); high = Math.max(high, team.position[i]);
@@ -1156,48 +1151,52 @@
       transparent: true, depthWrite: false, side: 2,
     }), 'santa_moon');
     shadow.renderOrder = -0.3;
-    const sparks = 90, sparkCorner = [], sparkSeed = [], sparkIndex = [];
-    for (let i = 0; i < sparks; i++) {
-      const seed = [Math.random(), Math.random(), Math.random()];
-      for (const c of corners) { sparkCorner.push(c[0], c[1]); sparkSeed.push(...seed); }
-      sparkIndex.push(...[0, 1, 2, 0, 2, 3].map((k) => i * 4 + k));
-    }
-    const sparkle = new Geometry();
-    sparkle.setAttribute('position', new Attribute(new Float32Array(sparks * 12), 3));
-    sparkle.setAttribute('corner', new Attribute(new Float32Array(sparkCorner), 2));
-    sparkle.setAttribute('seed', new Attribute(new Float32Array(sparkSeed), 3));
-    sparkle.setIndex(new Attribute(new Uint32Array(sparkIndex), 1));
-    const sparkles = add(sparkle, new Material({
-      uniforms: { time: shared.time }, vertexShader: SPARKLE_VERTEX, fragmentShader: SPARKLE_FRAGMENT,
-      transparent: true, depthWrite: false, side: 2,
-    }), 'sparkles');
-
     const roof = makeRoof(grid, left, back);
     for (const mesh of meshes) coverWithSnow(mesh, Material, roof);
-    live.add({ map, scene, middle: where, santa, sparkles, shadow, pass, roof, flight: null, night: saved.night, next: performance.now() + 20000 });
+    live.add({ map, scene, middle: where, shadow, pass, roof, flight: null, night: saved.night, next: performance.now() + 20000 });
 
-    // ---- Tree, snowmen, gingerbread and presents, joined into one mesh ----
-
-    const itemPosition = [], itemColor = [], itemIndex = [];
-    for (const name of Object.keys(placed)) {
-      if (!placed[name].length) continue;
-      const m = getModel(name), colors = m.color.map(linear);
-      for (const p of placed[name]) {
+    // ---- Tree, snowmen, gingerbread and presents ----
+    // Joined into blocks, so the ones out of view are not drawn. Far blocks use the simpler models.
+    const joinItems = (list, get) => {
+      const itemPosition = [], itemColor = [], itemIndex = [];
+      for (const [name, p] of list) {
+        const m = get(name);
+        if (!m.linear) m.linear = m.color.map(linear);
         const c = Math.cos(p.yaw) * p.height, s = Math.sin(p.yaw) * p.height, first = itemPosition.length / 3;
         for (let i = 0; i < m.position.length; i += 3) {
           const x = m.position[i], y = m.position[i + 1], z = m.position[i + 2];
           itemPosition.push(c * x + s * z + p.x, y * p.height + p.y, -s * x + c * z + p.z);
-          itemColor.push(colors[i], colors[i + 1], colors[i + 2]);
+          itemColor.push(m.linear[i], m.linear[i + 1], m.linear[i + 2]);
         }
         for (const i of m.index) itemIndex.push(first + i);
       }
-    }
-    if (itemIndex.length) {
       const items = new Geometry();
       items.setAttribute('position', new Attribute(new Float32Array(itemPosition), 3));
       items.setAttribute('color', new Attribute(new Float32Array(itemColor), 3));
       items.setIndex(new Attribute(new Uint32Array(itemIndex), 1));
-      add(items, gameMaterial, 'items').userData.tree = tree;
+      items.computeBoundingSphere();
+      return items;
+    };
+    const blocks = new Map();
+    for (const name of Object.keys(placed)) for (const p of placed[name]) {
+      const key = name === 'tree' ? 'tree' : `${Math.floor(p.x / ITEM_CELL)},${Math.floor(p.z / ITEM_CELL)}`;
+      if (!blocks.has(key)) blocks.set(key, []);
+      blocks.get(key).push([name, p]);
+    }
+    for (const [key, list] of blocks) {
+      const full = joinItems(list, getModel), block = add(full, gameMaterial, 'items');
+      block.userData.tree = tree;
+      block.frustumCulled = true;
+      block.updateMatrixWorld(true);   // the game does not do this for us
+      if (key === 'tree') continue;    // big enough to always look its best
+      const simple = joinItems(list, getSimple), { center, radius } = full.boundingSphere;
+      block.userData.copies = [full, simple];
+      block.onBeforeRender = (renderer, scene_, camera) => {
+        const m = camera.matrixWorld.elements, d = Math.hypot(center.x - m[12], center.y - m[13], center.z - m[14]) - radius;
+        // A little slack, so it does not keep switching while you stand on the border.
+        if (d > ITEM_VIEW + 2) block.geometry = simple;
+        else if (d < ITEM_VIEW) block.geometry = full;
+      };
     }
     LOG(`${strings.length} light strings, ` + Object.keys(placed).map((k) => `${placed[k].length} ${k}`).join(', ') +
       (tree ? `, tree at ${[tree.x, tree.y, tree.z].map((v) => v.toFixed(1))}` : ', no room for a tree') +
@@ -1205,6 +1204,10 @@
   }
 
   function scan() {
+    // Versions before 5.4 do not know about other copies, so take their decorations down.
+    for (const l of live) for (const o of [...l.map.children]) {
+      if (/^christmas_/.test(o.name) && !o.userData.mine) { l.map.remove(o); o.geometry.dispose(); }
+    }
     for (let i = scenes.length - 1; i >= 0; i--) {
       const scene = scenes[i].deref();
       if (!scene) { scenes.splice(i, 1); continue; }
@@ -1229,7 +1232,7 @@
       live.delete(l);
       if (l.roof) l.roof.free();
       const old = l.map.children.filter((o) => /^christmas_/.test(o.name));
-      for (const o of old) { l.map.remove(o); o.geometry.dispose(); }
+      for (const o of old) { l.map.remove(o); for (const g of o.userData.copies || [o.geometry]) g.dispose(); }
       const meshes = [];
       l.map.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.attributes.position) meshes.push(o); });
       const next = l.next;
@@ -1247,7 +1250,7 @@
     for (const ref of decorations) {
       const mesh = ref.deref();
       if (!mesh || !mesh.parent) decorations.delete(ref);
-      else if (!/santa|sparkles/.test(mesh.name)) mesh.visible = isVisible(mesh.name);
+      else if (!/santa/.test(mesh.name)) mesh.visible = isVisible(mesh.name);
     }
     updateNight();
     updatePage();
@@ -1270,7 +1273,7 @@
     ['Decorations'],
     ['items', 'Snowmen, presents...', 'slider', 0, 200, 10, '%', true],
     ['tree', 'Tree height', 'slider', 4, 16, 1, '', true],
-    ['santa', 'Santa flies over', 'switch'],
+    ['santa', 'Santa passes the moon', 'switch'],
     ['santaMinutes', 'About every', 'slider', 1, 10, 1, ' min'],
     ['voice', 'Ho ho ho volume', 'slider', 0, 100, 5, '%'],
     ['Menu'],
@@ -1363,7 +1366,7 @@
     const buttons = make('div', '');
     buttons.className = 'buttons';
     const button = (text, action) => { const b = paper(make('button', '', text), 'dialog-button blueNight'); b.onclick = action; buttons.append(b); };
-    button('Call Santa', () => { lastWords = -1e9; for (const l of live) startFlight(l, performance.now()); });
+    button('Call Santa', () => { lastWords = -1e9; if (saved.night) for (const l of live) startFlight(l, performance.now()); else sayHoHoHo(1); });
     button('Fast mode', () => { Object.assign(saved, { flakes: 20, lights: 40, detail: 150, items: 50 }); save(); refresh(); setTimeout(rebuild, 30); });
     button('Reset', () => { Object.assign(saved, DEFAULTS); save(); refresh(); setTimeout(rebuild, 30); });
     button('Close', () => setOpen(false));
@@ -1405,7 +1408,16 @@
     .playersListContainer { justify-content: center; }
     .playersListContainer > .playersListTeam { flex: 1 1 auto; width: 100%; max-width: none; box-sizing: border-box; }
     .playersListTeam > .playersListTeamTable { width: 100%; }
-    .playersListHead > th { padding-left: 6px !important; padding-right: 6px !important; }`;
+    .playersListHead > th { padding-left: 6px !important; padding-right: 6px !important; }
+    html .playersListTeam.wrinkledPaper, html .gameoverStatsContainer.wrinkledPaper { --wrinkled-paper-color: var(--team-bg-color-dark); }
+    .playersListTeam .playersListItem > td, .playersListTeam .player-list-username, .gameoverStatsContainer td {
+      font-family: BlueNight, sans-serif !important; font-weight: normal !important; text-transform: lowercase !important;
+      color: rgba(255, 255, 255, .88) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+    .playersListTeam .playersListItem > td { font-size: 18px; }
+    .playersListTeam .playersListItem > .players-list-item-username { max-width: 260px; min-height: 40px; padding-left: 10px; }
+    .playersListTeam .playersListItem > td:last-child { color: #ffd96f !important; }
+    .playersListTeam .playersListHead > th { font-size: 17px; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+    .playersListTeam .playersListItem + .playersListItem > td { box-shadow: inset 0 1px rgba(255, 255, 255, .14); }`;
   const THEME = `    .main-menu-button-container { --wrap: #c3232f; --ribbon: #ffd36b; }
     .main-menu-button-container.christmas-green { --wrap: #1c7a45; }
     .main-menu-button-container > .main-menu-button { position: relative; overflow: visible; --default-ui-bg-color: var(--wrap) !important;
