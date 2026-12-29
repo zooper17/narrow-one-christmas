@@ -1,10 +1,12 @@
-# Narrow One Christmas
+# zooper17 modpack
 
-A Christmas mod for [narrow.one](https://narrow.one), by **zooper**, **ocean man** and **Ansy**.
+Mods for [narrow.one](https://narrow.one). They only change how the game looks and sounds on your own screen. They give no advantage over other players.
 
-It only changes how the game looks and sounds on your own screen. It gives no advantage over other players.
+## Narrow One Christmas
 
-## What it does
+A Christmas mod by **zooper**, **ocean man** and **Ansy**.
+
+### What it does
 
 - Christmas lights on every map, with five light modes
 - A big tree in the middle, plus snowmen, gingerbread men, presents and candy canes
@@ -14,15 +16,15 @@ It only changes how the game looks and sounds on your own screen. It gives no ad
 - Gift-wrapped menus and the BlueNight font everywhere
 - A settings window for all of it
 
-## Install
+### Install
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/).
-2. Open [the install link](https://raw.githubusercontent.com/zooper17/narrow-one-christmas/main/narrow-one-christmas.user.js).
+2. Open [the install link](https://raw.githubusercontent.com/zooper17/zooper17-modpack/main/narrow-one-christmas.user.js).
 3. Click **Install**, then reload the game.
 
 If Tampermonkey doesn't open by itself, download the file and use Dashboard → Utilities → Import from file.
 
-## Keys
+### Keys
 
 | Key | What it does |
 |---|---|
@@ -37,7 +39,7 @@ Is the game slow? Press **Fast mode** in the settings window.
 
 ## Shader Pack
 
-A second script by **zooper**. It works on its own or together with the Christmas mod. [Install the Shader Pack](https://raw.githubusercontent.com/zooper17/narrow-one-christmas/main/narrow-one-shader-pack.user.js).
+A second script by **zooper**. It works on its own or together with the Christmas mod. [Install the Shader Pack](https://raw.githubusercontent.com/zooper17/zooper17-modpack/main/narrow-one-shader-pack.user.js).
 
 - **Skies:** Northern lights, Black sky, Blood moon, Eclipse, Galaxy, Sunset and Golden hour
 - **Screen shaders:** Glow, Frost, Movie, Pixel, Noir, Comic, VHS, Dream and Neon
