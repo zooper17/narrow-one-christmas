@@ -35,6 +35,25 @@ If Tampermonkey doesn't open by itself, download the file and use Dashboard → 
 
 Is the game slow? Press **Fast mode** in the settings window.
 
+## Shader Pack
+
+A second script by **zooper**. It works on its own or together with the Christmas mod. [Install the Shader Pack](https://raw.githubusercontent.com/zooper17/narrow-one-christmas/main/narrow-one-shader-pack.user.js).
+
+- **Skies:** Northern lights, Black sky, Blood moon, Eclipse, Galaxy, Sunset and Golden hour
+- **Screen shaders:** Glow, Frost, Movie, Pixel, Noir, Comic, VHS, Dream and Neon
+- Extra glow for the Christmas lights at night
+
+Click **Shaders** in the main menu to choose. With the Christmas mod, the skies show in night mode (F3).
+
+| Key | What it does |
+|---|---|
+| F7 | Sky on or off |
+| Shift + F7 | Next sky |
+| F8 | Northern lights colours |
+| F9 | Next screen shader |
+
+Is the game slow? Set the screen shader to **Off**. The fog distance is never changed.
+
 ## Credits
 
 - Santa's voice: "Ho Ho Ho Merry Christmas! - Santa Claus" by VoiceBosch, from [Pixabay](https://pixabay.com/sound-effects/people-ho-ho-ho-merry-christmas-santa-claus-181123/), under the Pixabay Content License.
