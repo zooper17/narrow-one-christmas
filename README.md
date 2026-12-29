@@ -54,6 +54,20 @@ Click **Shaders** in the main menu to choose. With the Christmas mod, the skies 
 
 Is the game slow? Set the screen shader to **Off**. The fog distance is never changed.
 
+### Pictures
+
+Taken together with the Christmas mod. Click a picture to see it in full size.
+
+| | |
+|---|---|
+| ![Northern lights](pictures/01-northern-lights.jpg) Northern lights | ![Blood moon](pictures/02-blood-moon.jpg) Blood moon |
+| ![Black sky](pictures/03-black-sky.jpg) Black sky | ![Eclipse](pictures/04-eclipse.jpg) Eclipse |
+| ![Galaxy](pictures/05-galaxy.jpg) Galaxy | ![Sunset](pictures/06-sunset.jpg) Sunset |
+| ![Golden hour](pictures/07-golden-hour.jpg) Golden hour | ![Frost](pictures/08-frost.jpg) Frost shader |
+| ![Neon](pictures/09-neon.jpg) Neon shader | ![Comic](pictures/10-comic.jpg) Comic shader |
+| ![VHS](pictures/11-vhs.jpg) VHS shader | ![Noir](pictures/12-noir.jpg) Noir shader |
+| ![Pixel](pictures/13-pixel.jpg) Pixel shader | |
+
 ## Credits
 
 - Santa's voice: "Ho Ho Ho Merry Christmas! - Santa Claus" by VoiceBosch, from [Pixabay](https://pixabay.com/sound-effects/people-ho-ho-ho-merry-christmas-santa-claus-181123/), under the Pixabay Content License.
