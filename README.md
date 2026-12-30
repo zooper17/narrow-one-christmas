@@ -70,6 +70,48 @@ Taken together with the Christmas mod. Click a picture to see it in full size.
 | ![VHS](pictures/11-vhs.jpg) VHS shader | ![Noir](pictures/12-noir.jpg) Noir shader |
 | ![Pixel](pictures/13-pixel.jpg) Pixel shader | |
 
+## Medieval Night
+
+A medieval night mod by **zooper**. It works on its own or together with the Christmas mod and the Shader Pack. There are two versions. Install only one:
+
+- [Install the full version](https://raw.githubusercontent.com/zooper17/zooper17-modpack/main/narrow-one-medieval-night.user.js)
+- [Install Ravens and Sounds](https://raw.githubusercontent.com/zooper17/zooper17-modpack/main/narrow-one-medieval-night-ravens-sounds.user.js): the same, but without the banners, chimney smoke, rain, thunder and parchment menus
+
+**Both versions**
+
+- The torches, candles, campfires and lanterns of the maps burn and light up the walls around them
+- Extra torches, campfires, fire bowls and lantern posts on most maps
+- Moon, stars, sparks, smoke and low mist
+- **Shaders:** Torchlight, Oil painting and Storybook
+- Ravens circle the towers and rest on the lantern posts
+- Crackling fire, wind, owls and ravens, with a volume slider
+
+**Only in the full version**
+
+- Raven banners that wave on the walls
+- Smoking chimneys on the Alleys maps
+- Showers of rain and far-off thunder
+- Parchment menus and scoreboard
+
+Click **Medieval** in the main menu for the settings.
+
+| Key | What it does |
+|---|---|
+| N | Medieval night on or off |
+| Shift + N | Next shader |
+
+Is the game slow? Lower **Flickering wall lights** and set the shader to **Off**. The fog distance is never changed, and players never glow.
+
+### Medieval pictures
+
+Taken with the full version. Click a picture to see it in full size.
+
+| | |
+|---|---|
+| ![Castle gate](pictures/medieval-1-castle-gate.jpg) Torchlight shader | ![Tribe](pictures/medieval-2-tribe.jpg) Torches on Tribe |
+| ![Rain](pictures/medieval-3-rain.jpg) Rain, and a raven on a lantern post | ![Oil painting](pictures/medieval-4-oil-painting.jpg) Oil painting shader |
+| ![Storybook](pictures/medieval-5-storybook.jpg) Storybook shader | ![Parchment menu](pictures/medieval-6-menu.jpg) Parchment menu |
+
 ## Credits
 
 - Santa's voice: "Ho Ho Ho Merry Christmas! - Santa Claus" by VoiceBosch, from [Pixabay](https://pixabay.com/sound-effects/people-ho-ho-ho-merry-christmas-santa-claus-181123/), under the Pixabay Content License.
