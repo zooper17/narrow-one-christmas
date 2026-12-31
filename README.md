@@ -75,11 +75,11 @@ Taken together with the Christmas mod. Click a picture to see it in full size.
 A medieval night mod by **zooper**. It works on its own or together with the Christmas mod and the Shader Pack. There are two versions. Install only one:
 
 - [Install the full version](https://raw.githubusercontent.com/zooper17/zooper17-modpack/main/narrow-one-medieval-night.user.js)
-- [Install Ravens and Sounds](https://raw.githubusercontent.com/zooper17/zooper17-modpack/main/narrow-one-medieval-night-ravens-sounds.user.js): the same, but without the banners, chimney smoke, rain, thunder and parchment menus
+- [Install Ravens and Sounds](https://raw.githubusercontent.com/zooper17/zooper17-modpack/main/narrow-one-medieval-night-ravens-sounds.user.js): the same, but without the chimney smoke, rain, thunder and parchment menus
 
 **Both versions**
 
-- The torches, candles, campfires and lanterns of the maps burn and light up the walls around them
+- The torches, candles, campfires and lanterns of the maps burn and light up the walls and players around them
 - Extra torches, campfires, fire bowls and lantern posts on most maps
 - Moon, stars, sparks, smoke and low mist
 - **Shaders:** Torchlight, Oil painting and Storybook
@@ -88,7 +88,6 @@ A medieval night mod by **zooper**. It works on its own or together with the Chr
 
 **Only in the full version**
 
-- Raven banners that wave on the walls
 - Smoking chimneys on the Alleys maps
 - Showers of rain and far-off thunder
 - Parchment menus and scoreboard
@@ -100,11 +99,11 @@ Click **Medieval** in the main menu for the settings.
 | N | Medieval night on or off |
 | Shift + N | Next shader |
 
-Is the game slow? Lower **Flickering wall lights** and set the shader to **Off**. The fog distance is never changed, and players never glow.
+Is the game slow? Lower **Flickering wall lights** and set the shader to **Off**. The fog distance is never changed, and firelight on players is never brighter than the daylight of the game.
 
 ### Medieval pictures
 
-Taken with the full version. Click a picture to see it in full size.
+Taken with an older full version. Some of them show raven banners, which are not in the mod right now. Click a picture to see it in full size.
 
 | | |
 |---|---|

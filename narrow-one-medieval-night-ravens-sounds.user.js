@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         Narrow One Medieval Night (Ravens and Sounds)
 // @namespace    narrow-one-medieval-night
-// @version      1.3
+// @version      1.6
 // @author       zooper
-// @description  Medieval night: the torches, candles, campfires and lanterns of every map burn and light up the walls around them. Maps get extra torches, campfires, fire bowls and lantern posts, copies of the game's own. Moonlit sky, sparks, smoke, low mist, medieval screen shaders, ravens and sounds. Only looks and sounds: no colliders, the fog distance stays the same and players never glow. Works alone or with Narrow One Christmas and the Shader Pack. Click Medieval in the main menu for the settings, N: on or off, Shift+N: next shader.
+// @description  Medieval night: the torches, candles, campfires and lanterns of every map burn and light up the walls around them. Maps get extra torches, campfires, fire bowls and lantern posts, copies of the game's own. Moonlit sky, sparks, smoke, low mist, medieval screen shaders, ravens and sounds. Only looks and sounds: no colliders, the fog distance stays the same, and firelight on players is never brighter than the daylight of the game. Works alone or with Narrow One Christmas and the Shader Pack. Click Medieval in the main menu for the settings, N: on or off, Shift+N: next shader.
 // @match        https://narrow.one/*
 // @match        https://*.narrow.one/*
 // @run-at       document-start
@@ -177,6 +177,13 @@
       }
       vec3 lit = raw * sum;
       return col + lit / (1.0 + 1.7 * max(lit.r, max(lit.g, lit.b)));   // bright sand and grass do not glare
+    }
+    // For players: mostly how bright the fire is and less how orange, so blue teams stay blue.
+    vec3 medievalPlayer(vec3 col) {
+      vec3 raw = clamp(col / max(colorMultiplier, vec3(0.01)), 0.0, 1.0), fire = medievalLight(col) - col;
+      float power = max(fire.r, max(fire.g, fire.b)) / max(max(raw.r, max(raw.g, raw.b)), 0.05);
+      vec3 lit = col + mix(fire, raw * power * vec3(1.0, 0.8, 0.62), 0.7);
+      return min(lit, max(col, raw * vec3(0.93, 0.96, 1.09)));
     }`;
 
   const FIRE_VERTEX = `
@@ -553,31 +560,70 @@
   }
 
   // ---- Light on the walls ----
-  const patched = new WeakMap(), mine = new WeakSet();
+  const patched = new WeakMap(), mine = new WeakSet(), PLAYERS = /^(default(Double)?Skinned|bowMorph(Double)?)$/;
   function patchMaterial(old, tools) {
-    if (!old || mine.has(old) || !/^default(Double)?$/.test(old.name) || !old.uniforms || !old.uniforms.colorMultiplier) return old;
+    if (!old || mine.has(old) || !(/^default(Double)?$/.test(old.name) || PLAYERS.test(old.name)) || !old.uniforms || !old.uniforms.colorMultiplier) return old;
     if (old.fragmentShader.includes('medievalLight')) return old;   // another mod copied an already lit material
     if (patched.has(old)) return patched.get(old);
     const line = old.fragmentShader.match(/vec3 col = [^;]+;/), main = 'void main(){';
     if (!line || !old.fragmentShader.includes(main) || !/varying\s+vec4\s+worldPos/.test(old.fragmentShader)) { patched.set(old, old); return old; }
     const known = (name) => new RegExp('uniform\\s+vec3\\s+' + name + '\\b').test(old.fragmentShader.slice(0, old.fragmentShader.indexOf(main)));
     Object.assign(old.uniforms, pick(...LIGHT_UNIFORMS));
+    // Players get the same light as the wall next to them, but never more than their colour in the daylight of the game.
+    const light = PLAYERS.test(old.name) ? ' col = medievalPlayer(col);' : ' col = medievalLight(col);';
+    // Faces and bodies are made of many small triangles. Blended normals keep those from getting a different brightness each.
+    const joint = 'worldPos = modifyWorldPosBeforeModelMatrix(worldPos);', smooth = /uniform\s+mat4\s+skinMatrices/.test(old.vertexShader) && old.vertexShader.includes(joint) && old.vertexShader.includes(main);
+    const lightCode = !smooth ? LIGHT_CODE : '\n    varying vec3 vMedNormal;' + LIGHT_CODE.replace(FLAT, FLAT + '\n      if (dot(vMedNormal, vMedNormal) > 0.01) { vec3 soft = normalize(vMedNormal); n = dot(soft, n) < 0.0 ? -soft : soft; }');
     const material = new tools.Material({
       name: old.name, side: old.side, transparent: old.transparent, depthWrite: old.depthWrite, depthTest: old.depthTest,
-      vertexColors: old.vertexColors, vertexShader: old.vertexShader,
-      fragmentShader: old.fragmentShader.replace(line[0], line[0] + ' col = medievalLight(col);')
-        .replace(main, `${known('colorMultiplier') ? '' : 'uniform vec3 colorMultiplier;'}${LIGHT_CODE}\n${main}`),
+      vertexColors: old.vertexColors,
+      vertexShader: !smooth ? old.vertexShader : old.vertexShader.replace(main, 'attribute vec3 medNormal;\nvarying vec3 vMedNormal;\n' + main)
+        .replace(joint, joint + ' vMedNormal = mat3(modelMatrix) * (mat3(skinMatrices[int(skinIndex)]) * medNormal);'),
+      fragmentShader: old.fragmentShader.replace(line[0], line[0] + light)
+        .replace(main, `${known('colorMultiplier') ? '' : 'uniform vec3 colorMultiplier;'}${lightCode}\n${main}`),
     });
     material.blending = old.blending;
     material.extensions = { derivatives: true };
-    material.uniforms = old.uniforms;   // the same object, so the game's weather and fog keep working
+    material.uniforms = old.uniforms;   // the same object, so the game's weather, fog and moving arms and legs keep working
+    old.addEventListener('dispose', () => material.dispose());
     patched.set(old, material);
     mine.add(material);
     return material;
   }
+  const FLAT = 'vec3 n = normalize(cross(dFdx(worldPos.xyz), dFdy(worldPos.xyz)));', smoothed = new WeakSet();
+  // For every point: the average direction of all triangles that touch it, also where the model has the same point twice.
+  function smoothNormals(geometry, tools) {
+    const { position, skinIndex, medNormal } = geometry.attributes, index = geometry.index;
+    if (smoothed.has(geometry) || medNormal || !position || !skinIndex || !position.array) return;
+    smoothed.add(geometry);
+    const n = position.count, P = new Float32Array(n * 3), low = [1e9, 1e9, 1e9];
+    let size = 1e-6;
+    for (let i = 0; i < n; i++) { P[i * 3] = position.getX(i); P[i * 3 + 1] = position.getY(i); P[i * 3 + 2] = position.getZ(i); }
+    for (let i = 0; i < n * 3; i++) low[i % 3] = Math.min(low[i % 3], P[i]);
+    for (let i = 0; i < n * 3; i++) size = Math.max(size, P[i] - low[i % 3]);
+    const same = new Uint32Array(n), found = new Map(), sum = new Float32Array(n * 3), at = (v, k) => Math.round((P[v * 3 + k] - low[k]) / size * 8000);
+    for (let i = 0; i < n; i++) {
+      const key = ((at(i, 0) * 8192 + at(i, 1)) * 8192 + at(i, 2)) * 64 + skinIndex.getX(i);
+      if (!found.has(key)) found.set(key, i);
+      same[i] = found.get(key);
+    }
+    for (let i = 0, count = index ? index.count : n; i + 2 < count; i += 3) {
+      const [a, b, c] = [i, i + 1, i + 2].map((k) => (index ? index.getX(k) : k) * 3);
+      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+      for (const v of [a, b, c]) { const o = same[v / 3] * 3; sum[o] += x; sum[o + 1] += y; sum[o + 2] += z; }
+    }
+    const out = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const o = same[i] * 3, l = Math.hypot(sum[o], sum[o + 1], sum[o + 2]);
+      if (l > 0) for (let k = 0; k < 3; k++) out[i * 3 + k] = sum[o + k] / l;
+    }
+    geometry.setAttribute('medNormal', new tools.Attribute(out, 3));
+  }
   function patchMesh(mesh, tools) {
     const old = mesh.material;
     if (!old) return;
+    if ([].concat(old).some((m) => m && PLAYERS.test(m.name))) smoothNormals(mesh.geometry, tools);
     if (Array.isArray(old)) {
       if (old.some((m) => patchMaterial(m, tools) !== m)) mesh.material = old.map((m) => patchMaterial(m, tools));
     } else {
@@ -663,7 +709,7 @@
     if (!live.far || live.far.extra !== saved.extra || live.far.gl !== renderer.getContext()) bakeFar(live, renderer);
     const { texture, min, size } = live.far;
     uniforms.medFarPower.value = texture ? (saved.glow / 100) * (1 + 0.05 * flicker(uniforms.medTime.value, 0.3) * saved.flicker / 100) : 0;
-    if (!texture) return;
+    if (!texture) { uniforms.medFar.value = null; return; }
     renderer.properties.get(farPicture).__webglTexture = texture;
     uniforms.medFar.value = farPicture;
     uniforms.medFarMin.value = min;
@@ -1119,7 +1165,7 @@
   function removeLive(scene, live) {
     live.gone = true;
     for (const o of Object.values(live.parts)) { scene.remove(o); o.geometry.dispose(); }
-    if (live.far) { live.far.gl.deleteTexture(live.far.texture); live.far = null; }
+    if (live.far) { live.far.gl.deleteTexture(live.far.texture); live.far = null; uniforms.medFar.value = null; uniforms.medFarPower.value = 0; }
   }
   function update() {
     uniforms.medGlow.value = saved.glow / 100;
@@ -1157,7 +1203,7 @@
         if (saved.on) {
           for (const m of live.meshes) patchMesh(m, tools);
           if (p.props) patchMesh(p.props, tools);
-          for (const o of scene.children) if (o.isMesh && / merged$/.test(o.name)) patchMesh(o, tools);   // doors and other moving parts
+          for (const o of scene.children) if (!/^(medieval|christmas|northern)_/.test(o.name)) o.traverse((part) => { if (part.isMesh) patchMesh(part, tools); });   // doors, players and what they carry
         }
         for (const o of Object.values(p)) if (o.parent !== scene) scene.add(o);
         for (const k of ['fire', 'mist', 'extraFire', 'props', 'glass']) {
