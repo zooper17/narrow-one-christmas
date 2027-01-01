@@ -1,4 +1,4 @@
-# zooper17 modpack
+# zooper's modpack
 
 Mods for [narrow.one](https://narrow.one). They only change how the game looks and sounds on your own screen. They give no advantage over other players.
 
@@ -99,13 +99,15 @@ Is the game slow? Use the fast version, or lower **Flickering wall lights** and 
 
 ### Medieval pictures
 
-Taken with an older full version. Some of them show raven banners, which are not in the mod right now. Click a picture to see it in full size.
+Some of them were taken with an older version and show raven banners or parchment menus, which are not in the mod right now. Click a picture to see it in full size.
 
 | | |
 |---|---|
+| ![Wall in the rain](pictures/medieval-7-wall-rain.webp) Wall in the rain | ![Town](pictures/medieval-8-town.webp) Town with smoking chimneys |
+| ![Farms](pictures/medieval-9-farms.webp) Farms and windmill | ![Egyptian tomb](pictures/medieval-10-tomb.webp) Egyptian tomb |
+| ![Jungle temple](pictures/medieval-11-jungle.webp) Jungle temple | ![Storybook](pictures/medieval-5-storybook.jpg) Storybook shader |
 | ![Castle gate](pictures/medieval-1-castle-gate.jpg) Torchlight shader | ![Tribe](pictures/medieval-2-tribe.jpg) Torches on Tribe |
 | ![Rain](pictures/medieval-3-rain.jpg) Rain, and a raven on a lantern post | ![Oil painting](pictures/medieval-4-oil-painting.jpg) Oil painting shader |
-| ![Storybook](pictures/medieval-5-storybook.jpg) Storybook shader | |
 
 ## Credits
 
