@@ -1,4 +1,4 @@
-# zooper17 modpack
+# zooper's modpack
 
 Mods for [narrow.one](https://narrow.one). They only change how the game looks and sounds on your own screen. They give no advantage over other players.
 
