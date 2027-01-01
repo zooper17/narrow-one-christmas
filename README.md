@@ -72,12 +72,13 @@ Taken together with the Christmas mod. Click a picture to see it in full size.
 
 ## Medieval Night
 
-A medieval night mod by **zooper**. It works on its own or together with the Christmas mod and the Shader Pack. There are two versions. Install only one:
+A medieval night mod by **zooper**. It works on its own or together with the Christmas mod and the Shader Pack. There are three versions. Turn on only one at a time:
 
 - [Install the full version](https://raw.githubusercontent.com/zooper17/zooper17-modpack/main/narrow-one-medieval-night.user.js)
-- [Install Ravens and Sounds](https://raw.githubusercontent.com/zooper17/zooper17-modpack/main/narrow-one-medieval-night-ravens-sounds.user.js): the same, but without the chimney smoke, rain, thunder and parchment menus
+- [Install the fast version](https://raw.githubusercontent.com/zooper17/zooper17-modpack/main/narrow-one-medieval-night-fast.user.js): the full version made lighter, for public matches and slower computers. Fewer flickering wall lights and a simpler glow. Rain and mist start turned off.
+- [Install Ravens and Sounds](https://raw.githubusercontent.com/zooper17/zooper17-modpack/main/narrow-one-medieval-night-ravens-sounds.user.js): like the full version, but without the chimney smoke, rain and thunder
 
-**Both versions**
+**All versions**
 
 - The torches, candles, campfires and lanterns of the maps burn and light up the walls and players around them
 - Extra torches, campfires, fire bowls and lantern posts on most maps
@@ -86,11 +87,10 @@ A medieval night mod by **zooper**. It works on its own or together with the Chr
 - Ravens circle the towers and rest on the lantern posts
 - Crackling fire, wind, owls and ravens, with a volume slider
 
-**Only in the full version**
+**Only in the full and fast versions**
 
 - Smoking chimneys on the Alleys maps
 - Showers of rain and far-off thunder
-- Parchment menus and scoreboard
 
 Click **Medieval** in the main menu for the settings.
 
@@ -99,7 +99,7 @@ Click **Medieval** in the main menu for the settings.
 | N | Medieval night on or off |
 | Shift + N | Next shader |
 
-Is the game slow? Lower **Flickering wall lights** and set the shader to **Off**. The fog distance is never changed, and firelight on players is never brighter than the daylight of the game.
+Is the game slow? Use the fast version, or lower **Flickering wall lights** and set the shader to **Off**. The fog distance is never changed, and firelight on players is never brighter than the daylight of the game.
 
 ### Medieval pictures
 
@@ -109,7 +109,7 @@ Taken with an older full version. Some of them show raven banners, which are not
 |---|---|
 | ![Castle gate](pictures/medieval-1-castle-gate.jpg) Torchlight shader | ![Tribe](pictures/medieval-2-tribe.jpg) Torches on Tribe |
 | ![Rain](pictures/medieval-3-rain.jpg) Rain, and a raven on a lantern post | ![Oil painting](pictures/medieval-4-oil-painting.jpg) Oil painting shader |
-| ![Storybook](pictures/medieval-5-storybook.jpg) Storybook shader | ![Parchment menu](pictures/medieval-6-menu.jpg) Parchment menu |
+| ![Storybook](pictures/medieval-5-storybook.jpg) Storybook shader | |
 
 ## Credits
 
