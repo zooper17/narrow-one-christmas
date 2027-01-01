@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         Narrow One Medieval Night
 // @namespace    narrow-one-medieval-night
-// @version      1.6
+// @version      1.7
 // @author       zooper
-// @description  Medieval night: the torches, candles, campfires and lanterns of every map burn and light up the walls around them. Maps get extra torches, campfires, fire bowls and lantern posts, copies of the game's own. Moonlit sky, sparks, smoke, low mist, medieval screen shaders, ravens and sounds, chimney smoke, rain, far thunder and parchment menus. Only looks and sounds: no colliders, the fog distance stays the same, and firelight on players is never brighter than the daylight of the game. Works alone or with Narrow One Christmas and the Shader Pack. Click Medieval in the main menu for the settings, N: on or off, Shift+N: next shader.
+// @description  Medieval night: the torches, candles, campfires and lanterns of every map burn and light up the walls around them. Maps get extra torches, campfires, fire bowls and lantern posts, copies of the game's own. Moonlit sky, sparks, smoke, low mist, medieval screen shaders, ravens and sounds, chimney smoke, rain and far thunder. Only looks and sounds: no colliders, the fog distance stays the same, and firelight on players is never brighter than the daylight of the game. Works alone or with Narrow One Christmas and the Shader Pack. Click Medieval in the main menu for the settings, N: on or off, Shift+N: next shader.
 // @match        https://narrow.one/*
 // @match        https://*.narrow.one/*
 // @run-at       document-start
@@ -20,7 +20,7 @@
 
   const LOOKS = { auto: 'Automatic', castle: 'Castle', light: 'Light', grey: 'Grey', dark: 'Dark', xmas: 'Xmas' };
   const SHADERS = { off: 'Off', torch: 'Torchlight', paint: 'Oil painting', story: 'Storybook' };
-  const RAIN = { off: 'Off', some: 'Showers', always: 'Always' }, BANNERS = false;   // true hangs the raven banners on the walls again
+  const RAIN = { off: 'Off', some: 'Showers', always: 'Always' }, BANNERS = false, MENUS = false;   // true brings back the raven banners or the parchment menus
   const DEFAULTS = { sound: 60, ravens: true, banners: true, chimneys: true, rain: 'some', menus: true, shader: 'torch', amount: 100, on: true, glow: 100, flicker: 100, dark: 100, walls: 16, extra: true, sparks: true, mist: true, sky: true, look: 'auto' };
   const saved = { ...DEFAULTS };
   try { Object.assign(saved, JSON.parse(localStorage.getItem('medievalNight') || '{}')); } catch (e) {}
@@ -1400,7 +1400,7 @@
   const styles = {};
   function updateMenus() {
     if (!document.head) return;
-    const on = saved.on && saved.menus && !document.getElementById('christmas-theme') && !document.getElementById('ap11-x5');
+    const on = MENUS && saved.on && saved.menus && !document.getElementById('christmas-theme') && !document.getElementById('ap11-x5');
     for (const [id, css, show] of [['menus', PARCHMENT, on], ['scores', PARCHMENT_SCORES, on && !document.getElementById('christmas-scoreboard')]]) {
       if (!styles[id]) { styles[id] = make('style', '', css); styles[id].id = 'medieval-' + id; }
       if (!show) styles[id].remove();
@@ -1635,7 +1635,7 @@
     toggle('ravens', 'Ravens');
     if (BANNERS) toggle('banners', 'Banners');
     toggle('chimneys', 'Chimney smoke');
-    toggle('menus', 'Parchment menus and scoreboard');
+    if (MENUS) toggle('menus', 'Parchment menus and scoreboard');
     part('Rain and far thunder');
     choices('rain', RAIN);
     part('Night');
