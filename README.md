@@ -109,6 +109,29 @@ Some of them were taken with an older version and show raven banners or parchmen
 | ![Castle gate](pictures/medieval-1-castle-gate.jpg) Torchlight shader | ![Tribe](pictures/medieval-2-tribe.jpg) Torches on Tribe |
 | ![Rain](pictures/medieval-3-rain.jpg) Rain, and a raven on a lantern post | ![Oil painting](pictures/medieval-4-oil-painting.jpg) Oil painting shader |
 
+## Ranks of the Realm
+
+Medieval ranks for Narrow One by **zooper**. It works on its own or together with the other mods. [Install Ranks of the Realm](https://raw.githubusercontent.com/zooper17/zooper17-modpack/main/narrow-one-ranks-of-the-realm.user.js).
+
+- **Tags above your teammates** with their rank, elo, name and health, and ping if you want it. Enemies never get a tag.
+- **Scoreboard columns** for ping, elo and rank
+- **Seven ranks**, each with its own color: King, Duke, Baron, Knight, Archer, Squire and Peasant. You can switch to the HT1, MT1, LT1 names instead.
+- **Rank guide** that shows how much elo each rank needs
+- Settings for the size, background, outlines and everything that is shown
+
+Click **Ranks** in the main menu for the settings. The key left of 1 (`` ` `` or ²) shows or hides your own tag.
+
+A `-` means the game has not sent that player's elo yet. It appears after something happens to them, like a kill or a death.
+
+### Ranks pictures
+
+Click a picture to see it in full size.
+
+| | |
+|---|---|
+| ![Tag](pictures/ranks-1-tag.webp) Your own tag, without the background | ![Scoreboard](pictures/ranks-2-scoreboard.png) Scoreboard |
+| ![Rank guide](pictures/ranks-3-rank-guide.jpg) Rank guide | ![Settings](pictures/ranks-4-settings.jpg) Settings |
+
 ## Credits
 
 - Santa's voice: "Ho Ho Ho Merry Christmas! - Santa Claus" by VoiceBosch, from [Pixabay](https://pixabay.com/sound-effects/people-ho-ho-ho-merry-christmas-santa-claus-181123/), under the Pixabay Content License.
